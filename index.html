@@ -28,6 +28,9 @@ book.addEventListener('pointerdown',e=>{try{book.setPointerCapture(e.pointerId)}
 book.addEventListener('pointermove',e=>moveDrag(e.clientX));
 book.addEventListener('pointerup',e=>endDrag(e.clientX));
 book.addEventListener('pointercancel',e=>endDrag(e.clientX));
+book.addEventListener('touchstart',e=>{e.preventDefault();startDrag(e.touches[0].clientX)},{passive:false});
+book.addEventListener('touchmove',e=>{e.preventDefault();moveDrag(e.touches[0].clientX)},{passive:false});
+book.addEventListener('touchend',e=>{e.preventDefault();endDrag(e.changedTouches[0].clientX)},{passive:false});
 setTimeout(()=>hint.classList.add('hide'),6000);
 show();
 </script></body></html>

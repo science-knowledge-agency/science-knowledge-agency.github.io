@@ -17,7 +17,7 @@ function bg(el,n){el.style.backgroundImage=`url(${pages[n]})`}
 function show(){bg(flip,i);bg(under,Math.min(i+1,pages.length-1));flip.style.transform='none';flip.style.filter='none';shade.style.opacity=0}
 function done(){hint.classList.add('hide');finger.classList.add('hide')}
 setTimeout(done,5200);
-function curl(p,back){const a=back?-180+180*p:-180*p;const lift=Math.sin(p*Math.PI);flip.style.transform=`rotateY(${a}deg) scale(${1+lift*.04}) skewY(${lift*(back?2:-2)}deg)`;flip.style.filter=`brightness(${1-lift*.25})`;shade.style.opacity=lift*.85}
+function curl(p,back){const a=back?-180+180*p:-180*p;const lift=Math.sin(p*Math.PI);flip.style.transform=`translateZ(${lift*140}px) rotateY(${a}deg) rotateX(${lift*-4}deg) scale(${1+lift*.07}) skewY(${lift*(back?3:-3)}deg)`;flip.style.filter=`brightness(${1-lift*.25})`;shade.style.opacity=lift*.85}
 book.addEventListener('pointerdown',e=>{const back=e.clientX>innerWidth*.7&&i>0;if(!back&&i>=pages.length-1)return;drag={x:e.clientX,back,p:0};book.setPointerCapture(e.pointerId);flip.style.transition='none';shade.style.transition='none';if(back){bg(under,i);bg(flip,i-1);curl(0,true)}else{bg(flip,i);bg(under,i+1)}});
 book.addEventListener('pointermove',e=>{if(!drag)return;const w=innerWidth;drag.p=Math.max(0,Math.min(1,(drag.back?drag.x-e.clientX:e.clientX-drag.x)/(w*.55)));curl(drag.p,drag.back)});
 function end(){if(!drag)return;const{back,p}=drag;drag=null;flip.style.transition='transform .5s cubic-bezier(.3,.7,.3,1),filter .5s';shade.style.transition='opacity .5s';shade.style.opacity=0;

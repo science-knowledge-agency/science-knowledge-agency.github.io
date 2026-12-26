@@ -5,7 +5,7 @@
 .page{position:absolute;inset:0;background-size:contain;background-repeat:no-repeat;background-position:center;background-color:#8f1111;box-shadow:0 20px 60px #000c;backface-visibility:hidden}
 #under{z-index:1}#flip{z-index:2;transform-origin:right center;will-change:transform,filter}
 #shade{position:absolute;inset:0;z-index:3;pointer-events:none;background:linear-gradient(to left,transparent,rgba(0,0,0,.45));opacity:0}
-#hint{position:absolute;z-index:5;left:50%;bottom:7%;transform:translateX(-50%);background:rgba(0,0,0,.72);color:#fff;padding:12px 18px;border-radius:999px;font-size:clamp(15px,4vw,20px);white-space:nowrap;transition:opacity .5s}
+#hint{pointer-events:none;position:absolute;z-index:5;left:50%;bottom:7%;transform:translateX(-50%);background:rgba(0,0,0,.72);color:#fff;padding:12px 18px;border-radius:999px;font-size:clamp(15px,4vw,20px);white-space:nowrap;transition:opacity .5s}
 #finger{position:absolute;z-index:6;left:18%;bottom:22%;font-size:54px;filter:drop-shadow(0 6px 8px #0009);animation:swipe 1.6s ease-in-out 3;pointer-events:none}
 @keyframes swipe{0%{transform:translateX(0) rotate(-8deg)}55%{transform:translateX(46vw) rotate(8deg)}100%{transform:translateX(0) rotate(-8deg)}}
 .hide{opacity:0!important}
@@ -18,11 +18,20 @@ function show(){bg(flip,i);bg(under,Math.min(i+1,pages.length-1));flip.style.tra
 function done(){hint.classList.add('hide');finger.classList.add('hide')}
 setTimeout(done,5200);
 function curl(p,back){const a=back?-180+180*p:-180*p;const lift=Math.sin(p*Math.PI);flip.style.transform=`translateZ(${lift*140}px) rotateY(${a}deg) rotateX(${lift*-4}deg) scale(${1+lift*.07}) skewY(${lift*(back?3:-3)}deg)`;flip.style.filter=`brightness(${1-lift*.25})`;shade.style.opacity=lift*.85}
-book.addEventListener('pointerdown',e=>{drag={x:e.clientX,back:null,p:0};book.setPointerCapture(e.pointerId);flip.style.transition='none';shade.style.transition='none'});
-book.addEventListener('pointermove',e=>{if(!drag)return;const dx=e.clientX-drag.x;if(drag.back===null&&Math.abs(dx)>12){drag.back=dx<0;if(drag.back&&i===0){drag=null;return}if(!drag.back&&i>=pages.length-1){drag=null;return}if(drag.back){bg(under,i);bg(flip,i-1)}else{bg(flip,i);bg(under,i+1)}}if(drag.back===null)return;drag.p=Math.max(0,Math.min(1,Math.abs(dx)/(innerWidth*.55)));curl(drag.p,drag.back)});
-function end(){if(!drag||drag.back===null){drag=null;return}const{back,p}=drag;drag=null;flip.style.transition='transform .5s cubic-bezier(.3,.7,.3,1),filter .5s';shade.style.transition='opacity .5s';shade.style.opacity=0;
- if(p>.18){done();curl(1,back);setTimeout(()=>{i+=back?-1:1;flip.style.transition='none';show()},510)}
- else{curl(0,back);setTimeout(()=>{flip.style.transition='none';show()},510)}}
-book.addEventListener('pointerup',end);book.addEventListener('pointercancel',end);
+function startDrag(x){drag={x,back:null,p:0,t:Date.now()};flip.style.transition='none';shade.style.transition='none'}
+function moveDrag(x){if(!drag)return;const dx=x-drag.x;if(drag.back===null&&Math.abs(dx)>8){drag.back=dx<0;if(drag.back&&i===0){drag=null;return}if(!drag.back&&i>=pages.length-1){drag=null;return}if(drag.back){bg(under,i);bg(flip,i-1)}else{bg(flip,i);bg(under,i+1)}}if(!drag||drag.back===null)return;drag.p=Math.max(0,Math.min(1,Math.abs(dx)/(innerWidth*.5)));curl(drag.p,drag.back)}
+function endDrag(x){if(!drag)return;if(drag.back===null){const tap=x<innerWidth*.5;drag.back=!tap;drag.p=1;if(drag.back&&i===0){drag=null;return}if(!drag.back&&i>=pages.length-1){drag=null;return}if(drag.back){bg(under,i);bg(flip,i-1)}else{bg(flip,i);bg(under,i+1)}curl(0,drag.back)}const{back,p}=drag;drag=null;flip.style.transition='transform .55s cubic-bezier(.3,.7,.3,1),filter .55s';shade.style.transition='opacity .55s';shade.style.opacity=0;
+ if(p>.15){done();curl(1,back);setTimeout(()=>{i+=back?-1:1;flip.style.transition='none';show()},560)}
+ else{curl(0,back);setTimeout(()=>{flip.style.transition='none';show()},560)}}
+book.addEventListener('pointerdown',e=>{try{book.setPointerCapture(e.pointerId)}catch(_){}startDrag(e.clientX)});
+book.addEventListener('pointermove',e=>moveDrag(e.clientX));
+book.addEventListener('pointerup',e=>endDrag(e.clientX));
+book.addEventListener('pointercancel',e=>endDrag(e.clientX));
+book.addEventListener('touchstart',e=>startDrag(e.touches[0].clientX),{passive:true});
+book.addEventListener('touchmove',e=>moveDrag(e.touches[0].clientX),{passive:true});
+book.addEventListener('touchend',e=>endDrag(e.changedTouches[0].clientX));
+book.addEventListener('mousedown',e=>startDrag(e.clientX));
+addEventListener('mousemove',e=>{if(drag)moveDrag(e.clientX)});
+addEventListener('mouseup',e=>{if(drag)endDrag(e.clientX)});
 show();
 </script></body></html>

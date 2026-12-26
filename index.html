@@ -1,5 +1,5 @@
 <!doctype html><html lang="ar" dir="rtl"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no"><title>وكالة أنباء العلم والمعرفة</title><style>
-*{margin:0;box-sizing:border-box}html,body{height:100%;overflow:hidden;background:#5c0a0a;font-family:system-ui,sans-serif}
+*{margin:0;box-sizing:border-box}html,body{height:100%;overflow:hidden;background:#2a0505;font-family:system-ui,sans-serif}
 #bg{position:fixed;inset:-40px;background-size:contain;background-position:center;filter:blur(28px) brightness(.5)}
 #book{position:fixed;left:50%;top:50%;transform:translate(-50%,-50%);width:min(100vw,75dvh);height:min(133.33vw,100dvh);perspective:1600px;touch-action:none;cursor:grab}
 .page{position:absolute;inset:0;background-size:contain;background-repeat:no-repeat;background-position:center}
@@ -20,7 +20,7 @@ function show(){bg(front,i);bg(under,Math.min(i+1,pages.length-1));bgEl.style.ba
 function curl(p,back){const a=back?-180+180*p:-180*p;flip.style.transform=`rotateY(${a}deg)`;shade.style.opacity=Math.sin(p*Math.PI)*.8}
 function setup(back){if(back){bg(front,i-1);bg(under,i-1)}else{bg(front,i);bg(under,i+1)}}
 function startDrag(x){if(busy)return;drag={x,back:null,p:0};flip.style.transition='none';shade.style.transition='none'}
-function moveDrag(x){if(!drag)return;const dx=x-drag.x;if(drag.back===null&&Math.abs(dx)>8){drag.back=dx<0;if((drag.back&&i===0)||(!drag.back&&i>=pages.length-1)){drag=null;return}setup(drag.back)}if(!drag||drag.back===null)return;drag.p=Math.max(0,Math.min(1,Math.abs(dx)/(innerWidth*.5)));curl(drag.p,drag.back)}
+function moveDrag(x){if(!drag)return;const dx=x-drag.x;if(drag.back===null&&Math.abs(dx)>8){drag.back=dx<0;if((drag.back&&i===0)||(!drag.back&&i>=pages.length-1)){drag=null;return}setup(drag.back);curl(.02,drag.back)}if(!drag||drag.back===null)return;drag.p=Math.max(0,Math.min(1,Math.abs(dx)/(innerWidth*.5)));curl(drag.p,drag.back)}
 function endDrag(x){if(!drag)return;if(drag.back===null){drag.back=x>=innerWidth*.5;if((drag.back&&i===0)||(!drag.back&&i>=pages.length-1)){drag=null;return}setup(drag.back);curl(0,drag.back);drag.p=1}const back=drag.back,p=drag.p;drag=null;busy=true;hint.classList.add('hide');flip.style.transition='transform .85s cubic-bezier(.22,.61,.21,1)';shade.style.transition='opacity .85s';shade.style.opacity=0;curl(p>.15?1:0,back);setTimeout(()=>{if(p>.15)i+=back?-1:1;flip.style.transition='none';show();busy=false},870)}
 book.addEventListener('pointerdown',e=>{try{book.setPointerCapture(e.pointerId)}catch(_){}startDrag(e.clientX)});
 book.addEventListener('pointermove',e=>moveDrag(e.clientX));
